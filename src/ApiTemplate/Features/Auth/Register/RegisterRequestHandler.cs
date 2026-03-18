@@ -3,7 +3,6 @@ using ApiTemplate.Core.Common;
 using ApiTemplate.Core.Entities;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
-using Riok.Mapperly.Abstractions;
 
 namespace ApiTemplate.Features.Auth.Register;
 
@@ -15,11 +14,11 @@ public class RegisterRequest : IRequest<ErrorOr<RegisterResponse>>
     public string ConfirmPassword { get; set; }
 }
 
-public class RegisterResponse
+public class RegisterResponse(User user)
 {
-    public Guid Id { get; set; }
-    public string Username { get; set; }
-    public string Email { set; get; }
+    public Guid Id { get; set; } = user.Id;
+    public string Username { get; set; } = user.Username;
+    public string Email { set; get; } = user.Email;
 }
 
 public class RegisterRequestHandler(ApiContext context) : IRequestHandler<RegisterRequest, ErrorOr<RegisterResponse>>
@@ -47,13 +46,6 @@ public class RegisterRequestHandler(ApiContext context) : IRequestHandler<Regist
         await userSet.AddAsync(user, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
 
-        return user.ToResponse();
+        return new RegisterResponse(user);
     }
-}
-
-[Mapper]
-public static partial class RegisterMapper
-{
-    [MapperIgnoreSource(nameof(User.Password))]
-    public static partial RegisterResponse ToResponse(this User user);
 }
