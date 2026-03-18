@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.OpenApi;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 
 namespace ApiTemplate.Config.Auth;
 
@@ -16,7 +16,7 @@ internal sealed class BearerSecuritySchemeTransformer(Microsoft.AspNetCore.Authe
         if (authSchemes.Any(x => x.Name == "Bearer"))
         {
             document.Components ??= new OpenApiComponents();
-            document.Components.SecuritySchemes = new Dictionary<string, OpenApiSecurityScheme>
+            document.Components.SecuritySchemes = new Dictionary<string, IOpenApiSecurityScheme>
             {
                 ["Bearer"] = new OpenApiSecurityScheme
                 {
@@ -27,22 +27,22 @@ internal sealed class BearerSecuritySchemeTransformer(Microsoft.AspNetCore.Authe
                 }
             };
 
-            foreach (var operation in document.Paths.Values.SelectMany(path => path.Operations))
-            {
-                operation.Value.Security.Add(new OpenApiSecurityRequirement
-                {
-                    [
-                        new OpenApiSecurityScheme
-                        {
-                            Reference = new OpenApiReference
-                            {
-                                Id = "Bearer",
-                                Type = ReferenceType.SecurityScheme
-                            }
-                        }
-                    ] = Array.Empty<string>()
-                });
-            }
+            //foreach (var operation in document.Paths.Values.SelectMany(path => path.Operations))
+            //{
+            //    operation.Value.Security.Add(new OpenApiSecurityRequirement
+            //    {
+            //        [
+            //            new OpenApiSecurityScheme
+            //            {
+            //                Reference = new OpenApiReference
+            //                {
+            //                    Id = "Bearer",
+            //                    Type = ReferenceType.SecurityScheme
+            //                }
+            //            }
+            //        ] = Array.Empty<string>()
+            //    });
+            //}
         }
     }
 }

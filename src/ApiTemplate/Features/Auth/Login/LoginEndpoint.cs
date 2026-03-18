@@ -9,8 +9,9 @@ public class LoginEndpoint : IEndpoint
 {
     public void Register(WebApplication app)
     {
-        app.MapPost("login", static (LoginRequest request, ISender sender) => sender.Send(request).ToResult())
+        app.MapPost("login", static (LoginRequest request, ISender sender, CancellationToken cancellationToken) => sender.Send(request).ToResult())
             .AllowAnonymous()
+            .WithTags("Auth")
             .Produces<LoginResponse>(200)
             .Produces<ErrorMessage>(400);
     }

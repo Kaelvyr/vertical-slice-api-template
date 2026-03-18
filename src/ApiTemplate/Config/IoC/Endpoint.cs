@@ -14,6 +14,7 @@ public static class EnpointExtensions
         var types = Assembly.GetExecutingAssembly()
             .GetTypes()
             .Where(x => x.GetInterfaces().Any(x => x == typeof(IEndpoint)) && x.IsClass);
+
         foreach(var type in types)
         {
             var endpoint = (IEndpoint?)Activator.CreateInstance(type);

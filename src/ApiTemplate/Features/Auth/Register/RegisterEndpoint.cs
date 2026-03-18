@@ -9,8 +9,9 @@ public class RegisterEndpoint : IEndpoint
 {
     public void Register(WebApplication app)
     {
-        app.MapPost("register", static (ISender sender, RegisterRequest request) => sender.Send(request).ToResult())
+        app.MapPost("register", static (ISender sender, RegisterRequest request, CancellationToken cancellationToken) => sender.Send(request, cancellationToken).ToResult())
             .AllowAnonymous()
+            .WithTags("Auth")
             .Produces<RegisterResponse>()
             .Produces<ErrorMessage>(400);
     }

@@ -10,13 +10,14 @@ namespace ApiTemplate.Features.Auth.Login;
 
 public class LoginRequest : IRequest<ErrorOr<LoginResponse>>
 {
-    public required string Username { get; set; }
+    public required string Email { get; set; }
     public required string Password { get; set; }
 }
 
 public class LoginResponse
 {
-    public required string Token { get; set; }
+    public required string AccessToken { get; set; }
+    public required string RefreshToken { get; set; }
 }
 
 public class LoginRequestHandler(
@@ -26,18 +27,31 @@ public class LoginRequestHandler(
 {
     public async ValueTask<ErrorOr<LoginResponse>> Handle(LoginRequest request, CancellationToken cancellationToken)
     {
-        var user = await context.Set<User>().FirstOrDefaultAsync(x => x.Username == request.Username, cancellationToken);
+        var user = await context.Set<User>().FirstOrDefaultAsync(x => x.Email == request.Email, cancellationToken);
         if (user is null || !BCrypt.Net.BCrypt.Verify(request.Password, user.Password))
         {
             return new ErrorMessage { ErrorCode = ErrorCodes.INVALID_USERNAME_OR_PASSWORD, Message = "Invalid Username or Password" };
         }
 
+        var accessToken = jwtService.GenerateToken([
+            new Claim(ClaimTypes.Name, user.Username),
+            new Claim(ClaimTypes.Email, user.Email)
+        ]);
+
+        var session = new Session
+        {
+            RefreshToken = jwtService.GenerateRefreshToken(),
+            UserId = user.Id,
+            EspiresAt = DateTime.UtcNow.AddDays(7)
+        };
+
+        await context.Set<Session>().AddAsync(session, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+
         return new LoginResponse
         {
-            Token = jwtService.GenerateToken([
-                new Claim(ClaimTypes.Name, user.Username),
-                new Claim(ClaimTypes.Email, user.Email)
-            ])
+            AccessToken = accessToken,
+            RefreshToken = session.RefreshToken
         };
     }
 }
