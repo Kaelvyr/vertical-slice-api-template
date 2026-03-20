@@ -1,7 +1,7 @@
 ﻿namespace ApiTemplate.Core.Common;
 
 public struct ErrorOr<T> : IErrorOr
-    where T : class?
+    where T : notnull
 {
     public ErrorMessage? Error { get; set; }
     public T? Value { get; set; }
@@ -39,4 +39,9 @@ public interface IErrorOr
     public bool HasError { get; }
     public bool HasValue { get; }
     public ErrorMessage? Error { get; set; }
+}
+
+public readonly struct Empty
+{
+    public static Empty Value => new();
 }

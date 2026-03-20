@@ -1,3 +1,4 @@
+using ApiTemplate.Config.Auth;
 using ApiTemplate.Config.IoC;
 using ApiTemplate.Services.Auth;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -12,19 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
 var configuration = builder.Configuration;
 
-services.AddOpenApi("v1", opt =>
-{
-    opt.AddDocumentTransformer((document, _, _) =>
-    {
-        document.Info = new OpenApiInfo
-        {
-            Title = "ApiTemplate API Reference",
-            Version = "v1",
-            Description = "This is a sample API reference.",
-        };
-        return Task.CompletedTask;
-    });
-});
+services.AddOpenApi("v1", opt => opt.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 
 services.AddCors(o => o.AddPolicy("CorsPolicy", builder =>
     {
@@ -48,8 +37,11 @@ services
             ValidateIssuer = true,
             ValidIssuer = options.Issuer,
             ValidateAudience = true,
+            RequireAudience = true,
             ValidAudience = options.Audience,
-            ValidateLifetime = false
+            ValidateLifetime = true,
+            RequireExpirationTime = true,
+            ClockSkew = TimeSpan.Zero
         };
 
         opt.Events = new JwtBearerEvents
