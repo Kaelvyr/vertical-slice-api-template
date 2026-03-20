@@ -9,7 +9,7 @@ public class RegisterEndpoint : IEndpoint
 {
     public void Register(WebApplication app)
     {
-        app.MapPost("register", static (ISender sender, RegisterRequest request, CancellationToken cancellationToken) => sender.Send(request, cancellationToken).ToResult())
+        app.MapPost("register", static (RegisterRequest request, ISender sender, CancellationToken cancellationToken) => sender.Send(request, cancellationToken).ToResult())
             .AllowAnonymous()
             .WithTags("Auth")
             .Produces<RegisterResponse>()
