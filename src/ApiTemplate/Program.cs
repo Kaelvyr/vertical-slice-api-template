@@ -1,12 +1,10 @@
 using ApiTemplate.Config.Auth;
 using ApiTemplate.Config.IoC;
-using ApiTemplate.Context;
 using ApiTemplate.Services.Auth;
-using ApiTemplate.Services.Files;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 using System.Text;
 
@@ -39,8 +37,24 @@ services
             ValidateIssuer = true,
             ValidIssuer = options.Issuer,
             ValidateAudience = true,
+            RequireAudience = true,
             ValidAudience = options.Audience,
-            ValidateLifetime = false
+            ValidateLifetime = true,
+            RequireExpirationTime = true,
+            ClockSkew = TimeSpan.Zero
+        };
+
+        opt.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var token = context.Request.Cookies["Authorization"];
+                if (!string.IsNullOrEmpty(token))
+                {
+                    context.Token = token; // Set token if found
+                }
+                return Task.CompletedTask;
+            }
         };
     });
 
@@ -54,7 +68,6 @@ services
 services.AddDatabase(configuration);
 
 services.AddMediator();
-services.AddSingleton<ICsvService, CsvService>();
 services.AddSingleton<IJwtService, JwtService>();
 
 var app = builder.Build();
@@ -66,6 +79,7 @@ app.MapEndpoints();
 app.MapOpenApi().AllowAnonymous();
 app.MapScalarApiReference(opt =>
 {
+    opt.AddDocument("v1");
     opt.AddHttpAuthentication("Bearer", opt => opt.WithToken("your-bearer-token"));
     opt.WithDefaultHttpClient(ScalarTarget.CSharp, ScalarClient.HttpClient);
 }).AllowAnonymous();

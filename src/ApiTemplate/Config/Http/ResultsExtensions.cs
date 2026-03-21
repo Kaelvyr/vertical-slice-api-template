@@ -5,7 +5,7 @@ namespace ApiTemplate.Config.Http;
 public static class ResultsExtensions
 {
     public static async Task<IResult> ToResult<T>(this ValueTask<ErrorOr<T>> task)
-        where T : class
+        where T : notnull
     {
         var response = await task;
 

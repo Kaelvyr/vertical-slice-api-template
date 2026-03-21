@@ -9,10 +9,7 @@ public static class Database
     {     
         services.AddDbContextPool<ApiContext>(opt =>
         {
-            opt.UseNpgsql(configuration.GetConnectionString("Database"), opt =>
-            {
-
-            });
+            opt.UseInMemoryDatabase("ApiContext");
         });
     }
 }
