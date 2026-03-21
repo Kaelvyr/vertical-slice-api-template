@@ -1,15 +1,35 @@
 ﻿using ApiTemplate.Core.Entities;
+using ApiTemplate.Services.Auth;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace ApiTemplate.Context;
 
-public class ApiContext(DbContextOptions<ApiContext> options) : DbContext(options)
+public class ApiContext(
+    DbContextOptions<ApiContext> options,
+    ICurrentUserService currentUserService)
+    : DbContext(options)
 {
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
 
         builder.ApplyConfigurationsFromAssembly(typeof(ApiContext).Assembly);
+
+        foreach (var entityType in builder.Model.GetEntityTypes().Where(x => typeof(IOwnedByUser).IsAssignableFrom(x.ClrType)))
+        {
+            builder.Entity(entityType.ClrType).HasQueryFilter(FilterByUserId(entityType.ClrType));
+        }
+    }
+
+    private LambdaExpression FilterByUserId(Type entityType)
+    {
+        var parameter = Expression.Parameter(entityType, "e");
+        var body = Expression.Equal(
+            Expression.Property(parameter, nameof(IOwnedByUser.UserId)),
+            Expression.Property(Expression.Constant(currentUserService), nameof(ICurrentUserService.UserId))
+        );
+        return Expression.Lambda(body, parameter);
     }
 
     public override int SaveChanges()

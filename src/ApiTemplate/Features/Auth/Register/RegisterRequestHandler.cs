@@ -31,10 +31,6 @@ public class RegisterRequestHandler(ApiContext context) : IRequestHandler<Regist
         if (existingEmail > 0)
             return new ErrorMessage { ErrorCode = ErrorCodes.EMAIL_ALREADY_REGISTERED, Message = "Email already registered" };
 
-        var existingUsername = await userSet.CountAsync(x => x.Username == request.Username, cancellationToken);
-        if (existingUsername > 0)
-            return new ErrorMessage { ErrorCode = ErrorCodes.USERNAME_ALREADY_REGISTERED, Message = "Username already registered" };
-
         var user = new User
         {
             Id = Guid.CreateVersion7(),

@@ -17,8 +17,7 @@ public class RevokeRequestHandler(ApiContext context) : IRequestHandler<RevokeRe
 {
     public async ValueTask<ErrorOr<Empty>> Handle(RevokeRequest request, CancellationToken cancellationToken)
     {
-        var query = context.Set<Session>()
-            .Where(x => x.UserId == request.UserId);
+        var query = context.Set<Session>().AsQueryable();
 
         if (request.Tokens is not null && request.Tokens.Count > 0)
         {

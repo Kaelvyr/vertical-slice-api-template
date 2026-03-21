@@ -1,6 +1,6 @@
 ﻿namespace ApiTemplate.Core.Entities.Auth;
 
-public class Session
+public class Session : IOwnedByUser
 {
     public Guid Id { get; set; } = Guid.CreateVersion7();
     public required string RefreshToken { get; set; }

@@ -11,11 +11,6 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.ToTable(nameof(User), schema: "Auth")
             .HasKey(x => x.Id);
 
-        builder.Property(x => x.Username).HasColumnType("varchar(30)");
-        builder.Property(x => x.Password).HasColumnType("varchar(250)");
-        builder.Property(x => x.Email).HasColumnType("varchar(120)");
-
-        builder.HasIndex(x => x.Username).IsUnique(true);
         builder.HasIndex(x => x.Email).IsUnique(true);
     }
 }

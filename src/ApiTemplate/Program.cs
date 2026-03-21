@@ -67,8 +67,13 @@ services
 
 services.AddDatabase(configuration);
 
-services.AddMediator();
+services.AddHttpContextAccessor();
+services.AddMediator(opt =>
+{
+    opt.ServiceLifetime = ServiceLifetime.Scoped;
+});
 services.AddSingleton<IJwtService, JwtService>();
+services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 var app = builder.Build();
 

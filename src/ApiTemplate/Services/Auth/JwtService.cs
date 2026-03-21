@@ -24,7 +24,8 @@ public class JwtService(IOptions<JwtOptions> options) : IJwtService
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new(ClaimTypes.Name, user.Username)
+            new(ClaimTypes.Name, user.Username),
+            new(ClaimTypes.Email, user.Email),
         };
         var accessToken = GenerateToken(claims);
         var refreshToken = GenerateRefreshToken();
