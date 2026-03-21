@@ -1,4 +1,4 @@
-﻿using ApiTemplate.Core.Entities;
+﻿using ApiTemplate.Core.Entities.Auth;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

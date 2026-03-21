@@ -1,6 +1,6 @@
 ﻿using ApiTemplate.Context;
 using ApiTemplate.Core.Common;
-using ApiTemplate.Core.Entities;
+using ApiTemplate.Core.Entities.Auth;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
